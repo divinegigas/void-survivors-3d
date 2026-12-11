@@ -63,7 +63,7 @@ var signature_cooldown := 0.8         # a ship's own weapon fires 20% faster tha
 var rarity_weights := {common = 4, uncommon = 2, rare = 1}
 var max_level := 5                    # max level for weapons and most passives (Hull Plating: 3)
 var upgrade_choices := 3
-var post_level_up_invuln := 0.8       # grace after picking a card
+var post_level_up_invuln := 1.5       # grace after picking a card
 var ult_level := 10                   # level that offers an ultimate (milestone 2)
 var slots_stage1 := [2, 2]            # weapon slots, passive slots on stage 1 (+1 each per stage)
 var filler_credits := 15              # "Salvage Cache" card when everything is maxed
@@ -87,23 +87,23 @@ var spawn := {
 	grace_time = 1.5,                 # quiet seconds at the start
 	start_interval = 1.6,             # seconds between enemy groups at the start
 	min_interval = 0.5,               # ...and once fully ramped up
-	ramp_seconds = 320.0,             # how long it takes to reach full intensity
+	ramp_seconds = 280.0,             # how long it takes to reach full intensity
 	during_boss_mul = 2.5,            # fewer small enemies while a boss is up
 	line_after = 10.0,                # lines of larvae join after this many seconds
 }
 var waves_stage1 := {single = 3.0, line = 3.0}   # (Lamprey snakes, Flayers, Bloaters join in milestone 2)
 
 var level := {
-	length = 480.0,                   # 8:00: the clock stops and the final boss arrives
-	mini_bosses = [120.0, 240.0, 360.0],
+	length = 420.0,                   # 7:00: the clock stops and the final boss arrives
+	mini_bosses = [105.0, 210.0, 315.0],
 	warn_time = 3.0,
 }
 
-var enemy_hp_growth_per_min := 0.35   # enemies get +35% HP per minute survived
+var enemy_hp_growth_per_min := 0.45   # enemies get +45% HP per minute survived
 var enemy_bullet_speed := 150.0
 var enemy_bullet_speed_max := 1.7     # enemy bullets speed up through the stage, up to 1.7x
 var enemy_bullet_radius := 4.0
-var boss_hp_mul := 0.5
+var boss_hp_mul := 1.0
 var bounty_rate := 0.6                # fraction of each kill's bounty you actually collect
 
 var stage_scale := {                  # how much harder each stage after the first gets
