@@ -333,6 +333,7 @@ func _input(event: InputEvent) -> void:
 
 func resume() -> void:
 	state = "play"
+	p.invuln = maxf(p.invuln, CFG.post_pause_invuln)
 	ui.show_play()
 	_capture_mouse(true)
 

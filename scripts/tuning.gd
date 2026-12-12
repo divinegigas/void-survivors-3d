@@ -64,6 +64,7 @@ var rarity_weights := {common = 4, uncommon = 2, rare = 1}
 var max_level := 5                    # max level for weapons and most passives (Hull Plating: 3)
 var upgrade_choices := 3
 var post_level_up_invuln := 1.5       # grace after picking a card
+var post_pause_invuln := 1.5          # grace after unpausing
 var ult_level := 10                   # level that offers an ultimate (milestone 2)
 var slots_stage1 := [2, 2]            # weapon slots, passive slots on stage 1 (+1 each per stage)
 var filler_credits := 15              # "Salvage Cache" card when everything is maxed
@@ -74,6 +75,7 @@ var xp := {
 	need_base = 6.0,                  # XP for level 2
 	need_per_level = 3.0,             # extra XP needed per level
 	need_curve = 0.35,                # extra XP that grows with level squared
+	early_mul = [0.5, 0.6, 0.7, 0.8, 0.9],  # levels 1-5 need only this much (an easier start)
 	pull_speed = 440.0,               # how fast gems fly to you once inside the magnet
 	collect_radius = 12.0,            # gem touches you: collected
 	burst_speed = [30.0, 110.0],      # gems pop out of a kill this fast (bosses: up to 160)
@@ -189,7 +191,8 @@ var ships := {
 var ship := "vesper"                  # the ship you fly (the Hangar arrives in milestone 2)
 
 
-## XP needed to go from `lvl` to `lvl + 1`: round(6 + 3(L-1) + 0.35(L-1)^2)
+## XP needed to go from `lvl` to `lvl + 1`: round((6 + 3(L-1) + 0.35(L-1)^2) * early), at least 2
 func xp_need(lvl: int) -> int:
 	var l := float(lvl - 1)
-	return int(round(xp.need_base + xp.need_per_level * l + xp.need_curve * l * l))
+	var early: float = xp.early_mul[lvl - 1] if lvl >= 1 and lvl <= xp.early_mul.size() else 1.0
+	return maxi(2, int(round((xp.need_base + xp.need_per_level * l + xp.need_curve * l * l) * early)))
