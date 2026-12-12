@@ -2,6 +2,7 @@ extends Node
 ## Default controls. They are added here at startup so the game always works out of the box;
 ## a rebinding screen arrives in a later milestone.
 ##   Steer: mouse (captured), WASD / arrow keys, gamepad left stick or d-pad.
+##   Fire (hold): left mouse button, Space, gamepad A or right trigger.
 ##   Pause: Esc / P / gamepad Start.   Fullscreen: F11 or Alt+Enter.
 
 const BINDINGS := {
@@ -10,6 +11,7 @@ const BINDINGS := {
 	move_up = {keys = [KEY_W, KEY_UP], axis = [JOY_AXIS_LEFT_Y, -1.0], button = JOY_BUTTON_DPAD_UP},
 	move_down = {keys = [KEY_S, KEY_DOWN], axis = [JOY_AXIS_LEFT_Y, 1.0], button = JOY_BUTTON_DPAD_DOWN},
 	pause = {keys = [KEY_ESCAPE, KEY_P], button = JOY_BUTTON_START},
+	fire = {keys = [KEY_SPACE], mouse = MOUSE_BUTTON_LEFT, axis = [JOY_AXIS_TRIGGER_RIGHT, 1.0], button = JOY_BUTTON_A},
 }
 
 
@@ -24,6 +26,10 @@ func _ready() -> void:
 			var e := InputEventKey.new()
 			e.physical_keycode = k
 			InputMap.action_add_event(action, e)
+		if b.has("mouse"):
+			var mb := InputEventMouseButton.new()
+			mb.button_index = b.mouse
+			InputMap.action_add_event(action, mb)
 		if b.has("axis"):
 			var m := InputEventJoypadMotion.new()
 			m.axis = b.axis[0]

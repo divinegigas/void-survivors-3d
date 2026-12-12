@@ -131,6 +131,7 @@ var gem_batch: SpriteBatch
 var glow_batch: SpriteBatch
 var shot_batch: SpriteBatch
 var top_batch: SpriteBatch
+var ring_batch: SpriteBatch
 var _larva_cache: Node3D
 var _flash_mat := StandardMaterial3D.new()
 
@@ -166,9 +167,10 @@ func _ready() -> void:
 	shot_batch = SpriteBatch.new().setup(BB, 2500)
 	glow_batch = SpriteBatch.new().setup(BB_GLOW, 400, 1)
 	gem_batch = SpriteBatch.new().setup(BB_TOP, 400, 2)
-	eshot_batch = SpriteBatch.new().setup(BB_TOP, 1500, 3)
+	eshot_batch = SpriteBatch.new().setup(BB_TOP, 4000, 3)
 	top_batch = SpriteBatch.new().setup(BB_TOP, 8, 4)
-	for b in [shot_batch, glow_batch, gem_batch, eshot_batch, top_batch]:
+	ring_batch = SpriteBatch.new().setup(BB_TOP, 400, 3)
+	for b in [shot_batch, glow_batch, gem_batch, ring_batch, eshot_batch, top_batch]:
 		play.add_child(b)
 	ui = GameUI.new()
 	add_child(ui)
@@ -178,6 +180,7 @@ func _ready() -> void:
 	reset_run()
 	state = "title"
 	ui.show_title()
+	Sound.music("menu")
 	if _autotest > 0.0 or not _shots_todo.is_empty():
 		start_run()
 
@@ -242,6 +245,7 @@ func reset_run() -> void:
 func start_run() -> void:
 	reset_run()
 	state = "play"
+	Sound.music("level1")
 	ui.show_play()
 	_capture_mouse(true)
 
@@ -304,6 +308,7 @@ func _process(delta: float) -> void:
 			_bot_steer()
 		step(dt)
 		fx.update(dt)
+	Sound.duck({paused = 0.12, levelup = 0.6}.get(state, 1.0))
 	render(dt)
 	_check_screenshots()
 
@@ -341,6 +346,7 @@ func resume() -> void:
 func quit_to_title() -> void:
 	reset_run()
 	state = "title"
+	Sound.music("menu")
 	_capture_mouse(false)
 	ui.show_title()
 
@@ -380,10 +386,20 @@ func step(dt: float) -> void:
 				p.hp += 1
 				ui.float_text("+1 HULL", Catalog.XP_GREEN)
 
-	# --- weapons (the signature weapon gets the signature cooldown bonus)
+	# --- weapons (the signature weapon gets the signature cooldown bonus).
+	# PC: they fire only while you hold the fire button; cooldowns keep running while you don't.
+	var firing: bool = not CFG.player.hold_to_fire or _autotest > 0.0 or not _shots_todo.is_empty() \
+		or Input.is_action_pressed("fire")
 	for id in weapons:
-		_sig = weapons[id].builtin
-		Weapons.update(self, id, weapons[id], dt)
+		var w: Dictionary = weapons[id]
+		_sig = w.builtin
+		if firing:
+			var cd_before: float = w.t
+			Weapons.update(self, id, w, dt)
+			if w.t > cd_before:
+				Sound.play(id)
+		else:
+			w.t = maxf(0.0, w.t - dt)
 	_sig = false
 
 	# --- the swarm
@@ -422,6 +438,7 @@ func step(dt: float) -> void:
 			level += 1
 			pending += 1
 		if pending > 0:
+			Sound.play("levelup")
 			open_level_up()
 
 
@@ -679,6 +696,7 @@ func hit_enemy(e: Enemy, dmg: float, quiet: bool) -> void:
 func kill_enemy(e: Enemy) -> void:
 	e.dead = true
 	kills += 1
+	Sound.play("kill_big" if e.r > 20.0 else "kill")
 	# comic kill: mostly a splash of ichor, sometimes a word (half of them wet)
 	var wet := randf() < 0.5
 	if randf() < 0.18 and _word_bursts < 3.0:
@@ -713,6 +731,7 @@ func damage_player() -> bool:
 	if p.invuln > 0.0 or state != "play":
 		return false
 	p.hp -= 1
+	Sound.play("hit")
 	var ps: Dictionary = CFG.passives
 	p.invuln = CFG.player.invuln_time * (ps.reactive_invuln if pl("reactive") >= 3 else 1.0)
 	if pl("reactive") > 0:
@@ -741,6 +760,8 @@ func clear_bullets_near(at: Vector3, r: float) -> void:
 
 func game_over() -> void:
 	state = "over"
+	Sound.music("")
+	Sound.play("gameover")
 	_capture_mouse(false)
 	ui.show_over()
 
@@ -793,6 +814,7 @@ func _update_gems(dt: float) -> void:
 		if o.pos.distance_to(p.pos) < X.collect_radius:
 			o.dead = true
 			xp += o.value * mod.xp * X.gain_rate
+			Sound.gem()
 			fx.sparks(o.pos, Catalog.MINT, 2)
 		elif o.pos.z < CFG.rail.escape_depth:
 			o.dead = true      # missed gems are lost
@@ -884,6 +906,8 @@ func choose(i: int) -> void:
 	if state != "levelup" or i < 0 or i >= choices.size():
 		return
 	var c: Dictionary = choices[i]
+	var tier: String = Catalog.info(c.id).get("tier", "common")
+	Sound.play({uncommon = "pick_uncommon", rare = "pick_rare", ult = "pick_rare"}.get(tier, "pick"))
 	match c.kind:
 		"wnew": weapons[c.id] = {lvl = 1, t = 0.0, builtin = false}
 		"wup": weapons[c.id].lvl += 1
@@ -966,8 +990,32 @@ func render(_dt: float) -> void:
 				shot_batch.add(to_m(s.pos - tail * k), 1, s.r * (2.6 - 0.3 * k) * U, s.color)
 	shot_batch.finish()
 	eshot_batch.begin()
+	ring_batch.begin()
+	var R: Dictionary = CFG.eshot_read
+	var reach: float = CFG.player.hit_radius + CFG.enemy_bullet_radius * 0.6 + R.danger_margin
 	for b: EShot in eshots:
-		eshot_batch.add(to_m(b.pos), 0, b.r * 3.1 * U, Catalog.SHOT_PINK)
+		var col: Color = Catalog.SHOT_PINK
+		var ahead := b.pos.z - p.pos.z
+		if b.vel.z < -1.0 and ahead > 0.0:
+			var tt := ahead / -b.vel.z
+			if tt < R.warn_time:
+				var cross := b.pos + b.vel * tt                # where it will pass your ship's plane
+				var off := Vector2(cross.x - p.pos.x, cross.y - p.pos.y).length()
+				if off < R.warn_radius:
+					var k: float = 1.0 - tt / R.warn_time            # 0 when it first shows, 1 on arrival
+					var danger := off < reach
+					var rc := Color("#ff2d2d") if danger else Color("#ffb3dc")
+					rc.a = (0.35 + 0.6 * k) if danger else (0.15 + 0.35 * k)
+					var sz := lerpf(R.ring_far, b.r * 3.4, k) * U
+					ring_batch.add(to_m(Vector3(cross.x, cross.y, p.pos.z)), 7, sz, rc)
+					if danger:
+						col = Color("#ff2d2d").lerp(Color.WHITE, 0.25 + 0.25 * sin(_real_t * 30.0))
+		# a short fading streak behind each shot shows which way it's flying
+		var tail: Vector3 = b.vel * R.tail_len / 3.0
+		for k2 in range(3, 0, -1):
+			eshot_batch.add(to_m(b.pos - tail * k2), 3, b.r * (2.2 - 0.45 * k2) * U, Color(col, 0.55 - 0.15 * k2))
+		eshot_batch.add(to_m(b.pos), 0, b.r * 3.1 * U, col)
+	ring_batch.finish()
 	eshot_batch.finish()
 	gem_batch.begin()
 	glow_batch.begin()

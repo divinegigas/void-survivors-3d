@@ -80,7 +80,7 @@ git pull
 | | Mouse | Keyboard | Gamepad |
 |---|---|---|---|
 | Steer | move the mouse | WASD or arrow keys | left stick or d-pad |
-| Fire | automatic | automatic | automatic |
+| Fire | hold the left button | hold Space | hold A or the right trigger |
 | Pick a card | click | 1 / 2 / 3, or arrows + Enter | stick + A |
 | Pause | | Esc or P | Start |
 | Fullscreen | | F11 (or Alt+Enter) | |
@@ -89,6 +89,10 @@ git pull
 - Dodge the **pink shots**. A hit costs 1 heart, makes you blink (safe) for 1.2 s and erases nearby shots.
 - Fly **over** the **mint gems** to collect them. Missed gems are lost.
 - The **reticle** ahead of you turns **gold** when your guns are locked onto a bug.
+- A **ring** on your plane shows where an incoming shot will pass. It turns **red** when that shot would hit you.
+- To go back to automatic fire, set `hold_to_fire = false` in `scripts/tuning.gd`.
+
+Sound: the effects and the stage 1 and menu songs are recordings of the Android game's own synthesizer (`audio/`).
 
 ---
 

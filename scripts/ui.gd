@@ -138,7 +138,7 @@ func _build_title() -> Control:
 	var go := big_label("CLICK  OR  PRESS  ENTER / (A)  TO  LAUNCH", 64, Color("#ffd60a"), 16)
 	go.name = "Go"
 	box.add_child(go)
-	box.add_child(body_label("Steer: mouse, WASD / arrow keys, or the left stick.   Your guns fire on their own.\n"
+	box.add_child(body_label("Steer: mouse, WASD / arrow keys, or the left stick.   Hold the left mouse button, Space, (A) or the right trigger to fire.\n"
 		+ "Dodge the pink shots: only the white dot in your ship can be hit.\n"
 		+ "Fly over the mint gems to level up.   Esc: pause.   F11: fullscreen.", 30, PAPER))
 	box.add_child(body_label("Esc on this screen quits.", 24, Catalog.DIM))

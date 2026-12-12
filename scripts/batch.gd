@@ -2,7 +2,8 @@ class_name SpriteBatch
 extends MultiMeshInstance3D
 ## Draws many camera-facing sprites (bullets, gems, sparks) in one go.
 ## Each frame: begin(), add() for every sprite, finish().
-## Shapes: 0 enemy bullet, 1 player shot, 2 XP gem, 3 spark, 4 soft glow, 5 hitbox dot, 6 reticle.
+## Shapes: 0 enemy bullet, 1 player shot, 2 XP gem, 3 spark, 4 soft glow, 5 hitbox dot, 6 reticle,
+## 7 warning ring (where an incoming shot will cross your ship's plane).
 
 var _n := 0
 var _cap := 0

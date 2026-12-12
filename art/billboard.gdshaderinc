@@ -39,11 +39,17 @@ vec4 sprite(vec2 uv) {
 		if (p.x < 0.0 && p.y > 0.0 && m < 0.64) c = mix(c, vec3(1.0), 0.45);
 	} else if (v_shape < 3.5) {                // spark: a plain dot
 		if (d > 1.0) discard;
+		a = v_col.a;
 	} else if (v_shape < 4.5) {                // soft glow (additive material)
 		a = pow(max(0.0, 1.0 - d), 2.0) * v_col.a;
 	} else if (v_shape < 5.5) {                // hitbox: white dot, ink rim
 		if (d > 1.0) discard;
 		c = d > 0.6 ? INK : vec3(1.0);
+	} else if (v_shape > 6.5) {                // incoming-shot warning: a plain ring with an ink rim
+		float ring = abs(d - 0.8);
+		if (ring > 0.15) discard;
+		c = ring < 0.09 ? v_col.rgb : INK;
+		a = v_col.a;
 	} else {                                   // reticle: a broken ring with ticks
 		float ring = abs(d - 0.78);
 		float ang = atan(p.y, p.x);

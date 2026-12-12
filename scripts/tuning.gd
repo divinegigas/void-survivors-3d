@@ -56,6 +56,22 @@ var player := {
 	ram_damage = 60.0,                # ...and the enemy takes this much
 	mouse_sensitivity = 1.3,          # [3D] moving the mouse one screen-height moves the aim this many box-heights
 	stick_speed = 340.0,              # [3D] keyboard / gamepad: how fast the aim point moves (u/s)
+	hold_to_fire = true,              # [3D] PC: guns fire only while you hold the fire button (false = automatic, as on Android)
+}
+
+# ---------------------------------------------------------------- reading incoming shots [3D]
+var eshot_read := {
+	warn_time = 1.1,                  # [3D] a ring shows where a shot will cross your plane this many seconds before it arrives
+	warn_radius = 70.0,               # [3D] ...but only for shots crossing this close to your ship (u)
+	danger_margin = 4.0,              # [3D] a ring turns red when the shot would hit (hitbox + bullet + this margin)
+	ring_far = 46.0,                  # [3D] ring size when the shot is far away (u); it shrinks to the bullet's size on arrival
+	tail_len = 0.06,                  # [3D] each shot leaves a fading streak this many seconds long behind it
+}
+
+# ---------------------------------------------------------------- sound [3D]
+var sound := {
+	music_db = 0.0,                   # [3D] music volume (decibels; -6 = half as loud)
+	sfx_db = 0.0,                     # [3D] sound-effect volume
 }
 
 # ---------------------------------------------------------------- loadout and cards
